@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Portfolio Analytics</title>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>Portfolio Analytics</div>
+  <nav class="tabs" aria-label="Sections">
+    <a data-gf="" href="/">Overview</a>
+    <a data-gf="portfolio" href="/en/portfolio">Portfolio</a>
+    <a data-gf="accounts" href="/en/accounts">Accounts</a>
+    <a href="./" aria-current="page" class="active">Analytics</a>
+    <button id="logout" class="link" hidden>Sign out</button>
+  </nav>
+</header>
+
+<main>
+  <section id="login" class="card narrow" hidden>
+    <h1>Sign in</h1>
+    <p class="muted">Sign in to <a href="/">Ghostfolio</a> and come back here, or use your Ghostfolio security token. It is checked by Ghostfolio and never stored here.</p>
+    <form id="login-form">
+      <input id="token" type="password" autocomplete="current-password" placeholder="Security token" required>
+      <button type="submit" class="primary">Sign in</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="controls">
+      <div class="chips" id="ranges">
+        <button data-range="ytd">YTD</button>
+        <button data-range="1y">1Y</button>
+        <button data-range="3y">3Y</button>
+        <button data-range="5y">5Y</button>
+        <button data-range="max" class="active">Max</button>
+      </div>
+      <div class="custom-range">
+        <input type="date" id="start" aria-label="Start date">
+        <span>–</span>
+        <input type="date" id="end" aria-label="End date">
+        <button id="apply-range">Apply</button>
+      </div>
+      <div class="chips" id="currencies">
+        <button data-ccy="SGD" class="active">SGD</button>
+        <button data-ccy="USD">USD</button>
+      </div>
+      <label class="select">FX
+        <select id="fx">
+          <option value="ecb">ECB reference</option>
+          <option value="ghostfolio">Ghostfolio (Yahoo)</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="status" class="muted"></p>
+
+    <div class="kpis">
+      <div class="kpi"><span class="label">Portfolio value</span><span class="value" id="k-value">–</span><span class="sub" id="k-value-sub"></span></div>
+      <div class="kpi"><span class="label">Net deposits</span><span class="value" id="k-flows">–</span><span class="sub" id="k-flows-sub"></span></div>
+      <div class="kpi"><span class="label">Total gain</span><span class="value" id="k-gain">–</span><span class="sub" id="k-gain-sub"></span></div>
+      <div class="kpi"><span class="label">XIRR <abbr title="Money-weighted, annualized: accounts for the timing and size of your deposits">ⓘ</abbr></span><span class="value" id="k-xirr">–</span><span class="sub" id="k-xirr-sub"></span></div>
+      <div class="kpi"><span class="label">TWR <abbr title="Time-weighted: portfolio performance independent of when you deposited">ⓘ</abbr></span><span class="value" id="k-twr">–</span><span class="sub" id="k-twr-sub"></span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h2>Value vs. net invested</h2><div class="chart"><canvas id="c-value"></canvas></div></div>
+      <div class="card"><h2>Time-weighted growth of 100</h2><div class="chart"><canvas id="c-twr"></canvas></div></div>
+    </div>
+
+    <div class="card" id="bench-card">
+      <div class="card-head">
+        <h2>Benchmarks</h2>
+        <div class="chips" id="bench-mode">
+          <button data-mode="value" class="active" title="Every deposit you made, invested in the benchmark instead">Same deposits</button>
+          <button data-mode="twr" title="Time-weighted total return, independent of deposit timing">Time-weighted</button>
+        </div>
+      </div>
+      <p class="muted" id="bench-explain">What your portfolio would be worth if each deposit (same dates, same amounts) had gone into the benchmark instead. Dividends are reinvested net of withholding tax.</p>
+      <div class="bench-controls">
+        <div id="bench-toggles" class="toggles"></div>
+        <details class="assumptions">
+          <summary>Assumptions</summary>
+          <div class="assumption-grid">
+            <label>Fee per trade <input type="number" id="fee-fixed" min="0" max="100" step="0.5" value="0"> <span class="muted">(fund currency)</span></label>
+            <label>Fee % per trade <input type="number" id="fee-pct" min="0" max="5" step="0.01" value="0"> <span class="muted">%</span></label>
+            <label><input type="checkbox" id="whole-shares"> Whole shares only</label>
+            <label>Dividends
+              <select id="div-policy">
+                <option value="reinvest">Reinvest on ex-date</option>
+                <option value="cash">Add to next deposit</option>
+              </select>
+            </label>
+            <button id="bench-apply" class="small">Recalculate</button>
+          </div>
+        </details>
+      </div>
+      <div class="chart tall"><canvas id="c-bench"></canvas></div>
+      <div class="table-wrap"><table id="t-bench"><thead><tr>
+        <th></th><th>Portfolio</th><th class="num">End value</th><th class="num">XIRR</th>
+        <th class="num" title="Your end value minus the benchmark's (positive = you did better)">You vs it</th>
+        <th class="num" title="Your XIRR minus the benchmark's, percentage points">XIRR diff</th>
+        <th class="num">TWR</th><th class="num">TWR p.a.</th></tr></thead><tbody></tbody></table></div>
+      <ul id="bench-notes" class="notes muted"></ul>
+    </div>
+
+    <div class="card" id="nw-card">
+      <div class="card-head">
+        <h2>Net worth</h2>
+        <div class="actions"><a id="export-networth" href="api/export/networth.csv">Net worth CSV</a></div>
+      </div>
+      <p class="muted">Investments (valued as above) plus balance-only accounts from Ghostfolio (bank cash, CPF, 401k).
+        Update balances in Ghostfolio: Accounts → account → Cash Balances.</p>
+      <div class="kpis">
+        <div class="kpi"><span class="label">Net worth</span><span class="value" id="nw-total">–</span><span class="sub" id="nw-total-sub"></span></div>
+        <div class="kpi"><span class="label"><span class="swatch" data-cat="investments"></span>Investments</span><span class="value" id="nw-investments">–</span><span class="sub" id="nw-investments-sub"></span></div>
+        <div class="kpi"><span class="label"><span class="swatch" data-cat="cash"></span>Cash</span><span class="value" id="nw-cash">–</span><span class="sub" id="nw-cash-sub"></span></div>
+        <div class="kpi"><span class="label"><span class="swatch" data-cat="retirement"></span>Retirement</span><span class="value" id="nw-retirement">–</span><span class="sub" id="nw-retirement-sub"></span></div>
+      </div>
+      <p id="nw-change" class="muted"></p>
+      <div class="chart tall"><canvas id="c-networth"></canvas></div>
+      <div class="table-wrap"><table id="t-networth"><thead><tr>
+        <th></th><th>Account</th><th>Type</th><th class="num">Balance</th><th class="num">Value</th><th>As of</th>
+      </tr></thead><tbody></tbody></table></div>
+      <ul id="nw-notes" class="notes muted"></ul>
+    </div>
+
+    <div class="card">
+      <h2>By year</h2>
+      <div class="table-wrap"><table id="t-years"><thead><tr>
+        <th>Year</th><th class="num">Start value</th><th class="num">Net deposits</th><th class="num">End value</th>
+        <th class="num">Gain</th><th class="num">TWR</th><th class="num">XIRR</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Monthly time-weighted returns</h2>
+      <div class="table-wrap"><table id="t-months" class="heat"><thead></thead><tbody></tbody></table></div>
+    </div>
+
+    <div class="card" id="warnings-card" hidden>
+      <h2>Data quality</h2>
+      <ul id="warnings"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Deposits &amp; withdrawals</h2>
+        <div class="actions">
+          <a href="api/export/cash-flows.csv">Cash flows CSV</a>
+          <a id="export-valuation" href="api/export/valuation.csv">Daily valuation CSV</a>
+          <a href="api/export/fx.csv">FX CSV</a>
+        </div>
+      </div>
+      <p class="muted">External money in or out of your brokerage accounts. Dates marked <span class="tag">est.</span> are approximations (1st of the month); edit them when you know the exact date.</p>
+      <div class="table-wrap"><table id="t-flows"><thead><tr>
+        <th>Date</th><th class="num">Amount</th><th>Ccy</th><th>Type</th><th>Est.</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr id="new-flow">
+          <td><input type="date" name="date" required></td>
+          <td><input type="number" name="amount" step="0.01" min="0.01" required></td>
+          <td><input name="currency" value="SGD" maxlength="3" size="3"></td>
+          <td><select name="kind"><option>DEPOSIT</option><option>WITHDRAWAL</option><option>TRANSFER_IN</option><option>TRANSFER_OUT</option></select></td>
+          <td><input type="checkbox" name="date_is_estimated"></td>
+          <td><input name="note" maxlength="1000"></td>
+          <td><button id="add-flow" class="primary small">Add</button></td>
+        </tr></tfoot>
+      </table></div>
+    </div>
+
+    <p class="footnote muted">
+      Valuation: Ghostfolio activities × provider closing prices (split-adjusted) + reconstructed cash,
+      converted at the selected FX source. XIRR uses your external deposits/withdrawals and the ending value;
+      TWR chains daily returns with deposits assumed at the start of the day.
+    </p>
+  </section>
+</main>
+
+<script src="static/vendor/chart.umd.min.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

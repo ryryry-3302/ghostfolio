@@ -1,0 +1,2 @@
+Chart.js v4.4.1 (https://www.chartjs.org), MIT License, Copyright (c) 2014-2024 Chart.js Contributors.
+Downloaded from cdnjs; sha256 81ffafe13c37e1b25793b020d446f4d9739b949dadb7f9f79d709a0cad781c2f

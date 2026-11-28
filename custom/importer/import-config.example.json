@@ -1,0 +1,92 @@
+{
+  "sources": {
+    "portfolio_workbook": "../portfolio-tracker.xlsx",
+    "goals_workbook": "../financial-goals.xlsx",
+    "goals_year_sheet_pattern": "(?i).*?\\s(\\d{4})",
+    "transaction_sheets": [
+      "Transactions USD",
+      "Transactions"
+    ],
+    "summary_sheets": [
+      "Stock Summary USD",
+      "Stock Summary"
+    ],
+    "daily_valuation_sheet": "Portfolio History"
+  },
+  "paths": {
+    "normalized": "normalized",
+    "out": "out"
+  },
+  "ghostfolio": {
+    "url": "http://127.0.0.1:3333",
+    "token_file": "~/.config/ghostfolio/security-token"
+  },
+  "base_currency": "SGD",
+  "account": {
+    "id": "00000000-0000-4000-8000-000000000000",
+    "name": "Brokerage",
+    "currency": "USD",
+    "comment": "..."
+  },
+  "securities": {
+    "Vanguard S&P 500 ETF": {
+      "symbol": "VOO",
+      "currency": "USD",
+      "withholdingTax": 0.3
+    },
+    "Apple": {
+      "symbol": "AAPL",
+      "currency": "USD",
+      "withholdingTax": 0.3
+    },
+    "Example Delisted Corp": {
+      "symbol": "GF_EXAMPLE",
+      "dataSource": "MANUAL",
+      "currency": "USD",
+      "withholdingTax": 0.3,
+      "manualProfile": {
+        "name": "Example Delisted Corp (delisted)",
+        "assetClass": "EQUITY",
+        "assetSubClass": "STOCK",
+        "comment": "No provider prices after delisting"
+      }
+    }
+  },
+  "splits": [
+    {
+      "symbol": "AAPL",
+      "dataSource": "YAHOO",
+      "date": "2020-08-31",
+      "numerator": 4,
+      "denominator": 1,
+      "note": "Use the provider's split date"
+    }
+  ],
+  "overrides": [
+    {
+      "sheet": "Transactions USD",
+      "row": 123,
+      "comment": "Explain the correction",
+      "tags": [
+        "Quantity correction"
+      ]
+    }
+  ],
+  "deposits": {
+    "row_label": "Investment deposit",
+    "value_row_label": "Investment value",
+    "day_of_month": 1,
+    "extra": [
+      {
+        "date": "2026-01-01",
+        "amount": 1000,
+        "date_is_estimated": "true",
+        "source": "Stated by owner",
+        "note": "Deposit not in workbook"
+      }
+    ]
+  },
+  "dividends": {
+    "match_window_days": 60
+  }
+}
