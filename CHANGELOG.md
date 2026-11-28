@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.101.0 - 2026-11-28
+
+### Changed
+
+- Improved the language localization for Chinese (`zh`)
+- Upgraded `dotenv` from version `18.0.9` to `18.0.10`
+- Upgraded `ng-extract-i18n-merge` from version `3.4.0` to `3.5.0`
+- Upgraded `prettier` from version `3.9.10` to `3.10.1`
+- Upgraded `prisma` from version `7.10.0` to `7.10.1`
+- Upgraded `yahoo-finance2` from version `4.0.5` to `4.0.6`
+
+### Fixed
+
+- Fixed the duplicate data point of today in the chart of the holding detail dialog
+- Fixed the case-insensitive sorting in the platform management of the admin control panel
+- Fixed the case-insensitive sorting in the tag management of the admin control panel
+- Fixed the missing localization of the range label in the paginator
+- Fixed the requests of the twitter bot service with dummy credentials
+
 ## 3.100.0 - 2026-11-15
 
 ### Changed
